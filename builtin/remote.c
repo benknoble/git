@@ -759,6 +759,13 @@ out:
 	return error;
 }
 
+static void rename_refs(struct rename_info *rename,
+		       struct refs_for_each_ref_options *opts) {
+	if (refs_for_each_ref_ext(get_main_ref_store(the_repository),
+				  rename_one_ref, rename, opts) < 0)
+		die(_("queueing remote ref renames failed: %s"), rename->err->buf);
+}
+
 static int migrate_file(struct remote *remote)
 {
 	struct strbuf buf = STRBUF_INIT;
@@ -927,11 +934,7 @@ static int mv(int argc, const char **argv, const char *prefix,
 		strbuf_reset(&buf);
 		strbuf_addf(&buf, "refs/remotes/%s/", rename.old_name);
 		opts.prefix = buf.buf;
-
-		result = refs_for_each_ref_ext(get_main_ref_store(the_repository),
-					       rename_one_ref, &rename, &opts);
-		if (result < 0)
-			die(_("queueing remote ref renames failed: %s"), rename.err->buf);
+		rename_refs(&rename, &opts);
 
 		result = ref_transaction_prepare(rename.transaction, &err);
 		if (result < 0) {
