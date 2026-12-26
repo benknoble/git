@@ -608,6 +608,7 @@ static int add_branch_for_removal(const struct reference *ref, void *cb_data)
 }
 
 struct rename_info {
+	const char *namespace;
 	const char *old_name;
 	const char *new_name;
 	struct ref_transaction *transaction;
@@ -623,7 +624,7 @@ static void compute_renamed_ref(struct rename_info *rename,
 {
 	strbuf_reset(out);
 	strbuf_addstr(out, refname);
-	strbuf_splice(out, strlen("refs/remotes/"), strlen(rename->old_name),
+	strbuf_splice(out, strlen(rename->namespace), strlen(rename->old_name),
 		      rename->new_name, strlen(rename->new_name));
 }
 
@@ -934,6 +935,7 @@ static int mv(int argc, const char **argv, const char *prefix,
 		strbuf_reset(&buf);
 		strbuf_addf(&buf, "refs/remotes/%s/", rename.old_name);
 		opts.prefix = buf.buf;
+		rename.namespace = ref_namespace[NAMESPACE_REMOTE_REFS].ref;
 		rename_refs(&rename, &opts);
 
 		result = ref_transaction_prepare(rename.transaction, &err);
