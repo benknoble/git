@@ -938,6 +938,20 @@ static int mv(int argc, const char **argv, const char *prefix,
 		rename.namespace = ref_namespace[NAMESPACE_REMOTE_REFS].ref;
 		rename_refs(&rename, &opts);
 
+		strbuf_reset(&buf);
+		strbuf_addstr(&buf, ref_namespace[NAMESPACE_PREFETCH].ref);
+		strbuf_addstr(&buf, "remotes/");
+		strbuf_reset(&buf2);
+		strbuf_addbuf(&buf2, &buf);
+		strbuf_addf(&buf, "%s/", rename.old_name);
+		/*
+		 * buf2 = refs/prefetch/remotes/
+		 * buf  = ^^^^^^^ buf2 ^^^^^^^^^ + $old_name/
+		 * */
+		opts.prefix = buf.buf;
+		rename.namespace = buf2.buf;
+		rename_refs(&rename, &opts);
+
 		result = ref_transaction_prepare(rename.transaction, &err);
 		if (result < 0) {
 			error("renaming remote references failed: %s", err.buf);

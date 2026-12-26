@@ -348,6 +348,11 @@ test_expect_success 'prefetch multiple remotes' '
 	test_subcommand git fetch remote2 $fetchargs <skip-remote1.txt
 '
 
+test_expect_success 'remote rename handles prefetch refs' '
+	git remote rename remote1 remote3 &&
+	test_cmp_rev refs/remotes/remote3/one refs/prefetch/remotes/remote3/one
+'
+
 test_expect_success 'loose-objects task' '
 	# Repack everything so we know the state of the object dir
 	git repack -adk &&
